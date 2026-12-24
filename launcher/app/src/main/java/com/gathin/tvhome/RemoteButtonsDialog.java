@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -31,7 +32,7 @@ final class RemoteButtonsDialog {
         labels.add(activity.getString(R.string.remote_buttons_add));
         for (Map.Entry<Integer, String> e : OwnKeys.load(activity).entrySet()) {
             codes.add(e.getKey());
-            labels.add(activity.getString(R.string.remote_buttons_entry, name(e.getKey()), label(e.getValue())));
+            labels.add(activity.getString(R.string.remote_buttons_entry, name(e.getKey()), label(activity, e.getValue())));
         }
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.remote_buttons)
@@ -63,7 +64,7 @@ final class RemoteButtonsDialog {
     }
 
     private void pick(int keyCode) {
-        List<String[]> choices = targets();
+        List<String[]> choices = targets(activity);
         String current = OwnKeys.load(activity).get(keyCode);
         List<String> labels = new ArrayList<>();
         int checked = -1;
@@ -91,7 +92,7 @@ final class RemoteButtonsDialog {
     }
 
     /** {label, app_keys target}: the TV's screens, its HDMI and AV inputs, then the apps by name. */
-    private List<String[]> targets() {
+    static List<String[]> targets(Activity activity) {
         List<String[]> all = new ArrayList<>();
         all.add(new String[]{activity.getString(R.string.remote_buttons_quick),
                 activity.getPackageName() + "/" + QuickSettingsActivity.class.getName()});
@@ -102,6 +103,7 @@ final class RemoteButtonsDialog {
         all.add(new String[]{activity.getString(R.string.remote_buttons_inputs), RemoteKeys.INPUTS});
         all.add(new String[]{activity.getString(R.string.remote_buttons_screensaver), "screensaver"});
         all.add(new String[]{activity.getString(R.string.remote_buttons_mute), "mute"});
+        all.add(new String[]{activity.getString(R.string.blue_light), RemoteKeys.BLUE_LIGHT});
 
         TvInputManager inputs = activity.getSystemService(TvInputManager.class);
         List<String[]> ports = new ArrayList<>();
@@ -133,10 +135,31 @@ final class RemoteButtonsDialog {
         return rows;
     }
 
-    /** What a target is called in the list, or the target itself once its app or input is gone. */
-    private String label(String target) {
-        for (String[] choice : targets()) if (choice[1].equals(target)) return choice[0];
-        return target;
+    /** What a target is called, looked up on its own (Home asks at every start), or the target itself once it is gone. */
+    static String label(Context ctx, String target) {
+        switch (target) {
+            case "settings": return ctx.getString(R.string.tv_settings);
+            case "wifi": return ctx.getString(R.string.quick_network);
+            case "screensaver": return ctx.getString(R.string.remote_buttons_screensaver);
+            case "mute": return ctx.getString(R.string.remote_buttons_mute);
+            case RemoteKeys.INPUTS: return ctx.getString(R.string.remote_buttons_inputs);
+            case RemoteKeys.BLUE_LIGHT: return ctx.getString(R.string.blue_light);
+            case "action:" + android.provider.Settings.ACTION_DISPLAY_SETTINGS:
+                return ctx.getString(R.string.remote_buttons_picture);
+            default:
+        }
+        if (target.endsWith("/" + QuickSettingsActivity.class.getName())) return ctx.getString(R.string.remote_buttons_quick);
+        String input = RemoteKeys.inputId(target);
+        try {
+            if (input != null) {
+                TvInputInfo info = ctx.getSystemService(TvInputManager.class).getTvInputInfo(input);
+                return info == null ? target : InputNames.tidy(info.loadLabel(ctx));
+            }
+            PackageManager pm = ctx.getPackageManager();
+            return pm.getApplicationInfo(target, 0).loadLabel(pm).toString();
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return target;
+        }
     }
 
     private String name(int keyCode) {

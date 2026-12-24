@@ -284,6 +284,10 @@ final class Config {
     final boolean clockWallpaper;
     /** How dark the clock screensaver's wallpaper is, 0 to 90 % (config.xml, clock_wallpaper_dim). */
     final int clockWallpaperDim;
+    /** A picture from the theme's wallpapers/ that is the screensaver by itself, with no clock; Home does not show it. Null for none (config.xml, screensaver_picture). */
+    final File screensaverPicture;
+    /** The buttons under the clock, as app_keys targets; see HomeShortcuts (config.xml, home_shortcuts). */
+    final List<String> homeShortcuts;
     /** The clock screensaver's coloured glow; false leaves the clock on plain black, e.g. for an OLED (config.xml, clock_glow). */
     final boolean clockGlow;
     /** Every app in the dock's row, which scrolls sideways, and no grid below it (config.xml, single_row); needs dock_row. */
@@ -306,7 +310,8 @@ final class Config {
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean waitStorage, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
-                   boolean settingsKeyClearTask, boolean powerMenuViaSettings, boolean settingsButtonPanel) {
+                   boolean settingsKeyClearTask, boolean powerMenuViaSettings, boolean settingsButtonPanel,
+                   File screensaverPicture, List<String> homeShortcuts) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -424,6 +429,8 @@ final class Config {
         this.clockWallpaper = clockWallpaper;
         this.clockWallpaperDim = clockWallpaperDim;
         this.clockGlow = clockGlow;
+        this.screensaverPicture = screensaverPicture;
+        this.homeShortcuts = Collections.unmodifiableList(homeShortcuts);
         this.singleRow = singleRow;
         this.dockBandAll = dockBandAll;
         this.glowStyle = glowStyle(glowStyle);
@@ -570,6 +577,8 @@ final class Config {
         boolean clockWallpaper = res.getBoolean(R.bool.clock_wallpaper);
         int clockWallpaperDim = res.getInteger(R.integer.clock_wallpaper_dim);
         boolean clockGlow = res.getBoolean(R.bool.clock_glow);
+        String screensaverPicture = res.getString(R.string.screensaver_picture);
+        List<String> homeShortcuts = Arrays.asList(res.getStringArray(R.array.home_shortcuts));
         String glassStyle = res.getString(R.string.glass_style);
         boolean singleRow = res.getBoolean(R.bool.single_row);
         boolean dockBandAll = res.getBoolean(R.bool.dock_band_all);
@@ -690,6 +699,8 @@ final class Config {
             clockWallpaper = bool(json, "clock_wallpaper", clockWallpaper);
             clockWallpaperDim = integer(json, "clock_wallpaper_dim", clockWallpaperDim, 0, 90);
             clockGlow = bool(json, "clock_glow", clockGlow);
+            screensaverPicture = string(json, "screensaver_picture", screensaverPicture);
+            homeShortcuts = stringList(json, "home_shortcuts", homeShortcuts);
             singleRow = bool(json, "single_row", singleRow);
             dockBandAll = bool(json, "dock_band_all", dockBandAll);
             glowStyle = string(json, "glow_style", glowStyle);
@@ -761,7 +772,10 @@ final class Config {
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+                settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel,
+                screensaverPicture.isEmpty() || dir == null ? null
+                        : WallpaperRotation.find(WallpaperRotation.images(new File(dir, "wallpapers")), screensaverPicture),
+                HomeShortcuts.load(ctx, homeShortcuts));
     }
 
     /**

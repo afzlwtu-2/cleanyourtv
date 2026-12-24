@@ -58,6 +58,8 @@ final class ClockScene {
     private File wallpaperFile;
     private int wallpaperShade;
     private Resources wallpaperRes;
+    /** screensaver_picture: the picture alone, without the clock. */
+    private boolean pictureOnly;
     /** One number per decode request: a result whose number is no longer the current one is dropped. Main thread only. */
     private int wallpaperGeneration;
     /** clock_wallpaper with a collection: the pictures, how long each lasts, and how the next one is picked. */
@@ -128,6 +130,16 @@ final class ClockScene {
         // clock_glow false: plain black behind the clock (OLED); the clock itself still moves every minute.
         glowOff = !cfg.clockGlow;
         if (glowOff) ambient.setBackground(null);
+        if (cfg.screensaverPicture != null) {
+            // The picture is the screensaver: as it is, with no clock over it. The clock comes back if it cannot be read.
+            wallpaperFile = cfg.screensaverPicture;
+            wallpaperRes = ctx.getResources();
+            trueColor = cfg.wallpaperTrueColor;
+            pictureOnly = true;
+            ambient.setBackground(null);
+            content.setVisibility(View.INVISIBLE);
+            return;
+        }
         if (!cfg.clockWallpaper) return;
         // What Home plays, and Config puts the single wallpaper in it when a theme has no collection.
         // Reading cfg.wallpaper first held the screensaver on wallpaper.jpg while Home rotated.
@@ -164,7 +176,12 @@ final class ClockScene {
         int generation = ++wallpaperGeneration;
         new Thread(() -> {
             Bitmap bmp = decode(file, w, h, deep);
-            if (bmp == null) return;
+            if (bmp == null) {
+                handler.post(() -> {
+                    if (pictureOnly) content.setVisibility(View.VISIBLE);
+                });
+                return;
+            }
             handler.post(() -> {
                 if (generation != wallpaperGeneration || wallpaperShown) {
                     bmp.recycle();   // stopped meanwhile (or already shown): this picture was never attached

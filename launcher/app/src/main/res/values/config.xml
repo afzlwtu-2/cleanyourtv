@@ -577,6 +577,15 @@
          (OLED panels); they still move every minute. Ignored while clock_wallpaper shows a picture. Can also be set
          with "clock_glow" in a theme. -->
     <bool name="clock_glow">true</bool>
+    <!-- A picture's file name in the theme's wallpapers/ folder that is the screensaver by itself, with no clock and not
+         darkened. Home does not show it. Empty for the clock. Can also be set with "screensaver_picture" in a theme. -->
+    <string name="screensaver_picture" translatable="false"></string>
+    <!-- Small buttons in a row under the clock, five at most, as app_keys targets: "blue_light" (TCL's blue light filter,
+         with its state), "screensaver", "wifi", "inputs", "input:<id>" or an app's package name. None by default, and then
+         there is no row. Launcher settings > Home shortcuts picks them on the TV, which wins over this list. Can also be
+         set with "home_shortcuts" in a theme. -->
+    <string-array name="home_shortcuts" translatable="false">
+    </string-array>
     <!-- Shape of the glow behind the focused app, in its colour: radial (a soft glow, the default) or horizon (the
          colour washes down from the top edge and fades to black, brightest along the top). The cinematic shelf
          keeps its own glow. Can also be set with "glow_style": "horizon" in a theme's config.json. -->

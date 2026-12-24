@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  * so both may call handle() for one event, and it answers each press once.
  * A target of "input:<input id>" switches to that TV input (an HDMI port) instead of opening an app, a target
  * of "inputs" opens the input switcher, for a remote whose source button sends a key Android does not map,
- * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library, notifications) does that action, and
+ * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library, notifications, blue_light) does that action, and
  * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say), and
  * "action:<intent action>" starts that action (TCL's picture panel: action:android.settings.DISPLAY_SETTINGS).
  */
@@ -45,6 +45,9 @@ final class RemoteKeys {
 
     /** The app_keys target that opens the input switcher, as "scan:365:inputs". */
     static final String INPUTS = "inputs";
+
+    /** Turns TCL's blue light filter on or off (BlueLight). */
+    static final String BLUE_LIGHT = "blue_light";
 
     /** Pre-compiled regex patterns to avoid re-compiling Patterns on every entry during key parsing. */
     private static final Pattern NUMERIC_KEY = Pattern.compile("[0-9]{1,6}");
@@ -385,6 +388,7 @@ final class RemoteKeys {
         switch (target) {
             case "back": case "home": case "recents": case "mute": case "sleep":
             case "screensaver": case "settings": case "wifi": case "library": case "ignore": case "notifications":
+            case BLUE_LIGHT:
                 return true;
             default:
                 return false;
@@ -411,6 +415,12 @@ final class RemoteKeys {
                         AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI);
                 break;
             case "screensaver":
+                // Our own screensaver is the same screen as ClockActivity, which opens at once and on every firmware:
+                // on TCL's Android 14 the shortcut below starts and then does nothing.
+                if (ownScreensaver(ctx)) {
+                    start(ctx, new Intent(ctx, ClockActivity.class));
+                    break;
+                }
                 // The screensaver chosen in the TV's settings, through the system's "start now" shortcut; the
                 // launcher's own clock where the firmware has no such shortcut.
                 Intent dream = new Intent(Intent.ACTION_MAIN)
@@ -420,6 +430,9 @@ final class RemoteKeys {
                         && !start(ctx, new Intent("com.google.android.pano.action.SLEEP"))) {
                     start(ctx, new Intent(ctx, ClockActivity.class));
                 }
+                break;
+            case BLUE_LIGHT:
+                BlueLight.toggle(ctx);
                 break;
             case "settings":
                 start(ctx, SystemSettings.intent(ctx, Settings.ACTION_SETTINGS));
@@ -435,6 +448,16 @@ final class RemoteKeys {
                 break;   // "ignore", or "sleep" below Android 9: consumed, nothing to do
         }
         return true;
+    }
+
+    /** True when the TV's screensaver is this launcher's. */
+    private static boolean ownScreensaver(Context ctx) {
+        try {
+            String chosen = Settings.Secure.getString(ctx.getContentResolver(), "screensaver_components");
+            return chosen != null && chosen.startsWith(ctx.getPackageName() + "/");
+        } catch (SecurityException e) {
+            return false;   // a firmware that keeps the setting to itself
+        }
     }
 
     private static boolean start(Context ctx, Intent intent) {

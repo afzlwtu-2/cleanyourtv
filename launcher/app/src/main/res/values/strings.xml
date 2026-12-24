@@ -82,6 +82,11 @@
     <string name="remote_buttons_inputs">Inputs menu</string>
     <string name="remote_buttons_screensaver">Screensaver</string>
     <string name="remote_buttons_mute">Mute</string>
+    <string name="home_shortcuts">Home shortcuts</string>
+    <string name="home_shortcuts_full">%1$d shortcuts at most</string>
+    <string name="blue_light">Blue light filter</string>
+    <string name="blue_light_on">Blue light filter: On</string>
+    <string name="blue_light_off">Blue light filter: Off</string>
     <string name="tv_settings">TV system settings</string>
     <string name="quick_picture">Display</string>
     <string name="quick_network">Network</string>

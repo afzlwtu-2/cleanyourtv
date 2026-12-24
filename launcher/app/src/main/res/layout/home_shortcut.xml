@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button of the home_shortcuts row (HomeShortcuts); its icon and text are set in code. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/TopButton"
+    android:layout_marginStart="0dp"
+    android:maxWidth="260dp"
+    android:singleLine="true"
+    android:ellipsize="end" />

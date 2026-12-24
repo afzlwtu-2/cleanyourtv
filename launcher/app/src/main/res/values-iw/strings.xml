@@ -154,4 +154,23 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+    <string name="remote_buttons">כפתורי השלט</string>
+    <string name="remote_buttons_add">הוספת כפתור…</string>
+    <string name="remote_buttons_done">סיום</string>
+    <string name="remote_buttons_entry">%1$s: %2$s</string>
+    <string name="remote_buttons_name">כפתור %1$d</string>
+    <string name="remote_buttons_press">לחצו על כפתור בשלט</string>
+    <string name="remote_buttons_press_hint">אי אפשר לשנות את החצים, אישור, חזרה, בית, עוצמת הקול וההפעלה. אם לא קורה כלום, הטלוויזיה שומרת את הכפתור לעצמה. הכפתורים שלכם פועלים כשמסך הבית מוצג.</string>
+    <string name="remote_buttons_opens">%1$s פותח</string>
+    <string name="remote_buttons_remove">הסרה</string>
+    <string name="remote_buttons_quick">הגדרות מהירות</string>
+    <string name="remote_buttons_picture">הגדרות תמונה</string>
+    <string name="remote_buttons_inputs">תפריט הכניסות</string>
+    <string name="remote_buttons_screensaver">שומר מסך</string>
+    <string name="remote_buttons_mute">השתקה</string>
+    <string name="home_shortcuts">קיצורי דרך במסך הבית</string>
+    <string name="home_shortcuts_full">עד %1$d קיצורי דרך</string>
+    <string name="blue_light">מסנן אור כחול</string>
+    <string name="blue_light_on">מסנן אור כחול: פועל</string>
+    <string name="blue_light_off">מסנן אור כחול: כבוי</string>
 </resources>

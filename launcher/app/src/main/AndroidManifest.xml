@@ -87,6 +87,9 @@
         android:localeConfig="@xml/locales_config"
         android:process="${launcherProcessName}">
 
+        <!-- TCL's picture library, for the blue light filter shortcut (BlueLight). Only TCL sets have it. -->
+        <uses-library android:name="com.tcl.tv.display" android:required="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

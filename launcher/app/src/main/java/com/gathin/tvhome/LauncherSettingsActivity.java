@@ -154,6 +154,8 @@ public final class LauncherSettingsActivity extends Activity {
         }
         findViewById(R.id.remoteButtonsChoice).setOnClickListener(v ->
                 new RemoteButtonsDialog(this, this::changed).show());
+        findViewById(R.id.homeShortcutsChoice).setOnClickListener(v ->
+                HomeShortcuts.showPicker(this, Config.load(this).homeShortcuts, this::changed));
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;

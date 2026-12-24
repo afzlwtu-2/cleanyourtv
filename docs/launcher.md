@@ -96,8 +96,11 @@ The launcher's own page has these rows, top to bottom:
   transitions; they may use more memory) once animations are on.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
-- **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
-  clears them too.
+- **Remote buttons**: press a button on the remote, then pick what it opens while Home is in front.
+- **Home shortcuts**: up to five small buttons under the clock, such as the blue light filter (TCL), the
+  screensaver, an input or an app (`home_shortcuts` in a theme).
+- **Follow theme (reset on-TV choices)**, which clears every choice above except the remote buttons and the
+  Home shortcuts. Pushing or resetting a theme clears them too.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
 
