@@ -702,6 +702,9 @@ final class Config {
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
         if (mounted) syncThemeChoices(choices, dir, file);
+        // Buttons assigned on the TV come last, so they win over the theme's entry for the same key.
+        appKeys = new ArrayList<>(appKeys);
+        appKeys.addAll(OwnKeys.entries(OwnKeys.load(ctx)));
         int chosenColumns = choices.getInt("columns", columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
